@@ -1,0 +1,13 @@
+# Hub build.
+#   idf.py -B build-hub -D SDKCONFIG=build-hub/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.hub" set-target esp32c6
+#   idf.py -B build-hub build
+
+# Role (single source of truth, §12 note 1)
+CONFIG_CCT_ROLE_HUB=y
+
+# Firmware version: <MAJOR>.<MINOR>.<PATCH>-<role> (§16.5 п.1).
+# The "-hub" suffix is verified when an OTA image is uploaded (§16.3 п.4):
+# without the suffix the device rejects its own image. The legacy suffix
+# "-master" (1.10.x and earlier) is still accepted, so a 1.10 image can be
+# uploaded while the rename is being rolled out.
+CONFIG_APP_PROJECT_VER="1.11.2-hub"

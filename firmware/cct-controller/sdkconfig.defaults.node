@@ -1,0 +1,16 @@
+# Node build.
+#   idf.py -B build-node -D SDKCONFIG=build-node/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.node" set-target esp32c6
+#   idf.py -B build-node build
+#
+# The Node is a full second controller (§10.8, docs/NODE.md), not a
+# stub: it receives MSG_CMD/MSG_HEARTBEAT, answers with ACK on unicast frames,
+# supervises the link by connection_timeout_ms, scans channels 1..13 per
+# §10.6.1, holds the last state on link loss and falls back to its own inputs
+# after node_fallback_ms. It runs the same PWM/fade/input code as the Hub and
+# serves an upload form over Wi-Fi since 1.9.1 (no settings page, docs/OTA.md).
+
+CONFIG_CCT_ROLE_NODE=y
+
+# The "-node" suffix is verified when an OTA image is uploaded (§16.3 п.4).
+# The legacy suffix "-slave" (1.10.x and earlier) is still accepted.
+CONFIG_APP_PROJECT_VER="1.11.2-node"

@@ -1,0 +1,50 @@
+menu "CCT LED controller"
+
+    choice CCT_ROLE
+        prompt "Device role"
+        default CCT_ROLE_HUB
+        help
+            The role is defined by the build ONLY and is the single source of
+            truth (§12, note 1). The NVS key "role" exists for diagnostics:
+            at startup the firmware compares it with the build and, on mismatch,
+            logs "WARN cfg: role mismatch (nvs=0, build=1), using build" and
+            overwrites the NVS value. No logic depends on the NVS key.
+
+        config CCT_ROLE_HUB
+            bool "Hub - leading controller (main deliverable, §1.2)"
+
+        config CCT_ROLE_NODE
+            bool "Node - second controller (§10.8)"
+            help
+                Full Node implementation: receives CMD/HEARTBEAT, sends ACK on
+                unicast, supervises the link by connection_timeout_ms, scans
+                channels per §10.6.1, holds the last state on link loss and
+                falls back to its own inputs after node_fallback_ms. No OTA
+                server (§1.3). See docs/NODE.md.
+    endchoice
+
+    # Опция дублирования лога на UART0 (§13) здесь НЕ объявлена намеренно:
+    # в ESP-IDF v5.3 вторичная консоль умеет только USB_SERIAL_JTAG, поэтому
+    # дублирование на UART0 потребовало бы esp_log_set_vprintf + драйвер UART0.
+    # Код этого не делает, а неработающий переключатель хуже отсутствующего.
+
+    config CCT_MDNS
+        bool "Announce mDNS name cct-<device_id>.local"
+        default n
+        help
+            §16.1 asks the OTA address to be duplicated by an mDNS name.
+            In ESP-IDF v5.3 the mdns component is distributed separately
+            (espressif/mdns, component manager), so this is OFF by default:
+            with no internet access at build time the dependency cannot be
+            resolved. When enabled, add espressif/mdns to main/idf_component.yml
+            (see docs/OTA.md). OTA works by IP address either way.
+
+    config CCT_TASK_STACK_OVERHEAD
+        int "Stack safety margin added to every task, bytes"
+        range 0 4096
+        default 512
+        help
+            §15.2 fixes the minimum stack size per task. A small margin is
+            added because a stack overflow panics the device; it costs RAM only.
+
+endmenu

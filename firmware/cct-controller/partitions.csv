@@ -1,0 +1,10 @@
+# CCT controller — two OTA slots, §16.2 (normative layout).
+# Flash: 4 MB. End of the last slot = 0x1D0000 + 0x1B0000 = 0x380000 < 0x400000.
+# No "factory" partition: both application slots are OTA slots (§16.2 п.2).
+#
+# name,     type, subtype, offset,   size
+nvs,        data, nvs,     0x9000,   0x6000
+otadata,    data, ota,     0xf000,   0x2000
+phy_init,   data, phy,     0x11000,  0x1000
+ota_0,      app,  ota_0,   0x20000,  0x1B0000
+ota_1,      app,  ota_1,   0x1D0000, 0x1B0000

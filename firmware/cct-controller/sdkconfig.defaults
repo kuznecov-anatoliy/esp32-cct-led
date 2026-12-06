@@ -1,0 +1,46 @@
+# Common build settings for both roles.
+# Used together with sdkconfig.defaults.hub / sdkconfig.defaults.node:
+#   idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.hub" build
+
+# --- Flash and partitions (§16.2) ---
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="4MB"
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_PARTITION_TABLE_FILENAME="partitions.csv"
+
+# --- OTA rollback (§16.4 п.2) ---
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+# --- Console = built-in USB Serial/JTAG (§13) ---
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+# --- FreeRTOS tick: MANDATORY 1 kHz ---
+# Default CONFIG_FREERTOS_HZ=100 gives a 10 ms tick, so a 2 ms sampling period
+# (§6.2 п.1) and a 20 ms fade tick (§9.3 п.6) would be unrepresentable.
+CONFIG_FREERTOS_HZ=1000
+
+# --- Task watchdog (§17): 5 s, panic, only input/fade/link subscribe ---
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_INIT=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=5
+CONFIG_ESP_TASK_WDT_PANIC=y
+
+# --- Panic handler: print and reboot (§17) ---
+CONFIG_ESP_SYSTEM_PANIC_PRINT_REBOOT=y
+CONFIG_FREERTOS_CHECK_STACKOVERFLOW_CANARY=y
+
+# --- Firmware version (§16.5 п.1) ---
+# The role defaults set CONFIG_APP_PROJECT_VER="<ver>-<role>". Without this
+# switch the symbol is dropped by Kconfig and the version falls back to git
+# describe / "1", so OTA would reject its own image (§16.3 п.4).
+CONFIG_APP_PROJECT_VER_FROM_CONFIG=y
+
+# --- Log level (§12: log_level = 0…5, default 3) ---
+# The default maximum IS the default level, so esp_log_level_set() could never
+# raise the level above INFO and "cfg set log_level 4|5" would silently do
+# nothing. Compile DEBUG/VERBOSE in and let the runtime level decide.
+CONFIG_LOG_MAXIMUM_LEVEL_VERBOSE=y
+
+# --- Main task ---
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=4096

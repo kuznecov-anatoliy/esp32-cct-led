@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>CCT-контроллер — подключение к ESP32-C6 Super Mini</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #ffffff; }
+  svg { display: block; }
+  text { font-family: "Segoe UI", "Segoe UI Variable", Arial, sans-serif; fill: #1c2331; }
+  .t-title { font-size: 30px; font-weight: 700; }
+  .t-sub { font-size: 15px; fill: #4b5563; }
+  .t-h { font-size: 15px; font-weight: 700; }
+  .t-card { font-size: 13.5px; font-weight: 700; }
+  .t-lbl { font-size: 12.5px; }
+  .t-sm { font-size: 11.5px; fill: #4b5563; }
+  .t-tiny { font-size: 10.5px; fill: #6b7280; }
+  .t-pin { font-size: 15px; font-weight: 700; }
+  .t-pin2 { font-size: 13.5px; font-weight: 700; }
+  .t-box { font-size: 12px; }
+  .t-net { font-size: 10.5px; font-weight: 600; }
+
+  .wire { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .sig { stroke: #15803d; }
+  .sig2 { stroke: #c2410c; }
+  .gnd { stroke: #1f2937; }
+  .pwr { stroke: #b91c1c; stroke-width: 3.2; }
+  .l220 { stroke: #92400e; stroke-width: 2.8; }
+  .n220 { stroke: #1d4ed8; stroke-width: 2.8; }
+  .v33 { stroke: #0369a1; }
+  .v5 { stroke: #6d28d9; }
+  .l220d { stroke: #92400e; stroke-width: 2.2; stroke-dasharray: 6 5; }
+  .n220d { stroke: #1d4ed8; stroke-width: 2.2; stroke-dasharray: 6 5; }
+  .free { stroke: #b9c2cf; stroke-width: 2.2; stroke-dasharray: 6 5; }
+  .weak { stroke: #c3ccd8; stroke-width: 2.2; }
+
+  .box { fill: #ffffff; stroke: #334155; stroke-width: 1.8; }
+  .soft { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.4; }
+  .ghost { fill: #fcfcfd; stroke: #d7dde6; stroke-width: 1.4; stroke-dasharray: 5 4; }
+  .term { fill: #fdfaf5; stroke: #b45309; stroke-width: 1.6; }
+  .card { fill: #f8fafc; stroke: #dbe2ea; stroke-width: 1.2; }
+  .board { fill: #1e2533; stroke: #0f172a; stroke-width: 2; }
+  .pad { fill: #e2b04a; stroke: #8a6a20; stroke-width: 1; }
+  .bt { fill: #ffffff; }
+  .dash { fill: none; stroke: #b91c1c; stroke-width: 1.4; stroke-dasharray: 6 5; }
+
+  .pin-in { fill: #4ade80; }
+  .pin-pwm { fill: #fb923c; }
+  .pin-no { fill: #f87171; }
+  .pin-free { fill: #94a3b8; }
+  .pin-pwr { fill: #7dd3fc; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1430" viewBox="0 0 1800 1430">
+
+  <!-- ============================ заголовок ============================ -->
+  <text class="t-title" x="60" y="64">CCT-контроллер на ESP32-C6 Super Mini: что куда подключать</text>
+  <text class="t-sub" x="60" y="96">Прошивка 1.11.2 · детектор 220 В → TTL на входах, MOSFET-модуль 5–36 В на выходах, плата — от 5 В · числа на плате — номера GPIO</text>
+
+  <!-- ============================ легенда ============================ -->
+  <g>
+    <path class="wire sig" d="M60 140 H82"/><text class="t-sm" x="92" y="145">вход: детектор → GPIO</text>
+    <path class="wire sig2" d="M250 140 H272"/><text class="t-sm" x="282" y="145">выход: GPIO → модуль</text>
+    <path class="wire pwr" d="M450 140 H472"/><text class="t-sm" x="482" y="145">+12 В</text>
+    <path class="wire v5" d="M560 140 H582"/><text class="t-sm" x="592" y="145">5 В</text>
+    <path class="wire l220" d="M660 140 H682"/><text class="t-sm" x="692" y="145">220 В, L</text>
+    <path class="wire n220" d="M790 140 H812"/><text class="t-sm" x="822" y="145">220 В, N</text>
+    <path class="wire gnd" d="M920 140 H942"/><text class="t-sm" x="952" y="145">GND</text>
+    <path class="wire v33" d="M1030 140 H1052"/><text class="t-sm" x="1062" y="145">3,3 В</text>
+    <text class="t-sm" x="1140" y="145">пунктир — канал свободен</text>
+  </g>
+
+  <!-- ============================ 220 В: клеммник ============================ -->
+  <rect class="dash" x="36" y="250" width="304" height="660" rx="10"/>
+  <text class="t-net" x="48" y="268" style="fill:#b91c1c">220 В, 50 Гц</text>
+  <rect class="term" x="46" y="278" width="88" height="578" rx="8"/>
+  <path d="M54 380 H126 M54 480 H126 M54 580 H126 M54 680 H126 M54 780 H126" stroke="#dcae7c" stroke-width="1"/>
+  <g fill="#ffffff" stroke="#b45309" stroke-width="1.4">
+    <circle cx="134" cy="290" r="4.2"/><circle cx="134" cy="322" r="4.2"/>
+    <circle cx="134" cy="390" r="4.2"/><circle cx="134" cy="422" r="4.2"/>
+    <circle cx="134" cy="490" r="4.2"/><circle cx="134" cy="522" r="4.2"/>
+    <circle cx="134" cy="590" r="4.2"/><circle cx="134" cy="622" r="4.2"/>
+    <circle cx="134" cy="690" r="4.2"/><circle cx="134" cy="722" r="4.2"/>
+    <circle cx="134" cy="790" r="4.2"/><circle cx="134" cy="822" r="4.2"/>
+  </g>
+  <g stroke="#b45309" stroke-width="1.2">
+    <path d="M131 290 H137 M131 322 H137 M131 390 H137 M131 422 H137 M131 490 H137 M131 522 H137"/>
+    <path d="M131 590 H137 M131 622 H137 M131 690 H137 M131 722 H137 M131 790 H137 M131 822 H137"/>
+  </g>
+  <text class="t-tiny" x="48" y="872" style="fill:#b91c1c">L1…L6 — с выключателей (220 В, когда включён).</text>
+  <text class="t-tiny" x="48" y="886" style="fill:#b91c1c">N общий; монтаж при снятом напряжении.</text>
+  <text class="t-tiny" x="48" y="900" style="fill:#b91c1c">Детектор — на линию, не в разрыв нагрузки.</text>
+
+  <!-- ============================ входы 1…6 ============================ -->
+  <!-- 1: S1 «белый свет» → GPIO16 (in1) -->
+  <path class="wire l220" d="M138 290 H380"/>
+  <path class="wire n220" d="M138 322 H380"/>
+  <text class="t-net" x="126" y="294" text-anchor="end" style="fill:#92400e">L</text>
+  <text class="t-net" x="126" y="326" text-anchor="end" style="fill:#1d4ed8">N</text>
+  <text class="t-box" x="150" y="282">S1 «белый свет»</text>
+  <rect class="box" x="380" y="260" width="180" height="92" rx="8"/>
+  <text class="t-h" x="470" y="302" text-anchor="middle" style="font-size:12.5px">детектор 220 В</text>
+  <text class="t-tiny" x="470" y="318" text-anchor="middle">TTL 3–5 В</text>
+  <text class="t-tiny" x="390" y="294">L</text><text class="t-tiny" x="390" y="326">N</text>
+  <text class="t-tiny" x="550" y="278" text-anchor="end">VCC</text>
+  <text class="t-tiny" x="550" y="310" text-anchor="end">OUT</text>
+  <text class="t-tiny" x="550" y="342" text-anchor="end">GND</text>
+  <path class="wire v33" d="M560 274 H578 V264"/>
+  <path d="M572 270 l6 -6 6 6" fill="none" stroke="#0369a1" stroke-width="2"/>
+  <text class="t-net" x="584" y="262" style="fill:#0369a1">3,3 В</text>
+  <path class="wire gnd" d="M560 338 H578 V344"/>
+  <path class="wire gnd" d="M565 344 H591 M570 349 H586 M575 354 H581"/>
+  <path class="wire sig" d="M560 306 H620 V290 H820"/>
+  <text class="t-net" x="800" y="284" text-anchor="end" style="fill:#15803d">in1</text>
+
+  <!-- 2: S2 «жёлтый 100 %» → GPIO17 (in2) -->
+  <path class="wire l220" d="M138 390 H380"/>
+  <path class="wire n220" d="M138 422 H380"/>
+  <text class="t-net" x="126" y="394" text-anchor="end" style="fill:#92400e">L</text>
+  <text class="t-net" x="126" y="426" text-anchor="end" style="fill:#1d4ed8">N</text>
+  <text class="t-box" x="150" y="382">S2 «жёлтый 100 %»</text>
+  <rect class="box" x="380" y="360" width="180" height="92" rx="8"/>
+  <text class="t-h" x="470" y="402" text-anchor="middle" style="font-size:12.5px">детектор 220 В</text>
+  <text class="t-tiny" x="470" y="418" text-anchor="middle">TTL 3–5 В</text>
+  <text class="t-tiny" x="390" y="394">L</text><text class="t-tiny" x="390" y="426">N</text>
+  <text class="t-tiny" x="550" y="378" text-anchor="end">VCC</text>
+  <text class="t-tiny" x="550" y="410" text-anchor="end">OUT</text>
+  <text class="t-tiny" x="550" y="442" text-anchor="end">GND</text>
+  <path class="wire v33" d="M560 374 H578 V364"/>
+  <path d="M572 370 l6 -6 6 6" fill="none" stroke="#0369a1" stroke-width="2"/>
+  <text class="t-net" x="584" y="362" style="fill:#0369a1">3,3 В</text>
+  <path class="wire gnd" d="M560 438 H578 V444"/>
+  <path class="wire gnd" d="M565 444 H591 M570 449 H586 M575 454 H581"/>
+  <path class="wire sig" d="M560 406 H645 V336 H820"/>
+  <text class="t-net" x="800" y="330" text-anchor="end" style="fill:#15803d">in2</text>
+
+  <!-- 3: датчик движения → GPIO0 (in3) -->
+  <path class="wire l220" d="M138 490 H380"/>
+  <path class="wire n220" d="M138 522 H380"/>
+  <text class="t-net" x="126" y="494" text-anchor="end" style="fill:#92400e">L</text>
+  <text class="t-net" x="126" y="526" text-anchor="end" style="fill:#1d4ed8">N</text>
+  <text class="t-box" x="150" y="482">датчик движения</text>
+  <rect class="box" x="380" y="460" width="180" height="92" rx="8"/>
+  <text class="t-h" x="470" y="502" text-anchor="middle" style="font-size:12.5px">детектор 220 В</text>
+  <text class="t-tiny" x="470" y="518" text-anchor="middle">TTL 3–5 В</text>
+  <text class="t-tiny" x="390" y="494">L</text><text class="t-tiny" x="390" y="526">N</text>
+  <text class="t-tiny" x="550" y="478" text-anchor="end">VCC</text>
+  <text class="t-tiny" x="550" y="510" text-anchor="end">OUT</text>
+  <text class="t-tiny" x="550" y="542" text-anchor="end">GND</text>
+  <path class="wire v33" d="M560 474 H578 V464"/>
+  <path d="M572 470 l6 -6 6 6" fill="none" stroke="#0369a1" stroke-width="2"/>
+  <text class="t-net" x="584" y="462" style="fill:#0369a1">3,3 В</text>
+  <path class="wire gnd" d="M560 538 H578 V544"/>
+  <path class="wire gnd" d="M565 544 H591 M570 549 H586 M575 554 H581"/>
+  <path class="wire sig" d="M560 506 H670 V382 H820"/>
+  <text class="t-net" x="800" y="376" text-anchor="end" style="fill:#15803d">in3</text>
+
+  <!-- 4…6: свободные каналы (пунктир — не установлено) -->
+  <path class="wire l220d" d="M138 590 H380"/>
+  <path class="wire n220d" d="M138 622 H380"/>
+  <text class="t-net" x="126" y="594" text-anchor="end" style="fill:#a08a75">L</text>
+  <text class="t-net" x="126" y="626" text-anchor="end" style="fill:#8fa0bb">N</text>
+  <text class="t-box" x="150" y="582" style="fill:#8b95a5">свободен</text>
+  <rect class="ghost" x="380" y="560" width="180" height="92" rx="8"/>
+  <text class="t-h" x="470" y="602" text-anchor="middle" style="font-size:12.5px;fill:#8b95a5">детектор 220 В</text>
+  <text class="t-tiny" x="470" y="618" text-anchor="middle" style="fill:#a3adba">TTL 3–5 В</text>
+  <text class="t-tiny" x="390" y="594">L</text><text class="t-tiny" x="390" y="626">N</text>
+  <text class="t-tiny" x="550" y="578" text-anchor="end">VCC</text>
+  <text class="t-tiny" x="550" y="610" text-anchor="end">OUT</text>
+  <text class="t-tiny" x="550" y="642" text-anchor="end">GND</text>
+  <path class="wire weak" d="M560 574 H578 V564"/>
+  <path d="M572 570 l6 -6 6 6" fill="none" stroke="#c3ccd8" stroke-width="2"/>
+  <text class="t-net" x="584" y="562" style="fill:#a8b2c0">3,3 В</text>
+  <path class="wire weak" d="M560 638 H578 V644"/>
+  <path class="wire weak" d="M565 644 H591 M570 649 H586 M575 654 H581"/>
+  <path class="wire free" d="M560 606 H695 V428 H820"/>
+  <text class="t-net" x="800" y="422" text-anchor="end" style="fill:#8b95a5">in4</text>
+
+  <path class="wire l220d" d="M138 690 H380"/>
+  <path class="wire n220d" d="M138 722 H380"/>
+  <text class="t-net" x="126" y="694" text-anchor="end" style="fill:#a08a75">L</text>
+  <text class="t-net" x="126" y="726" text-anchor="end" style="fill:#8fa0bb">N</text>
+  <text class="t-box" x="150" y="682" style="fill:#8b95a5">свободен</text>
+  <rect class="ghost" x="380" y="660" width="180" height="92" rx="8"/>
+  <text class="t-h" x="470" y="702" text-anchor="middle" style="font-size:12.5px;fill:#8b95a5">детектор 220 В</text>
+  <text class="t-tiny" x="470" y="718" text-anchor="middle" style="fill:#a3adba">TTL 3–5 В</text>
+  <text class="t-tiny" x="390" y="694">L</text><text class="t-tiny" x="390" y="726">N</text>
+  <text class="t-tiny" x="550" y="678" text-anchor="end">VCC</text>
+  <text class="t-tiny" x="550" y="710" text-anchor="end">OUT</text>
+  <text class="t-tiny" x="550" y="742" text-anchor="end">GND</text>
+  <path class="wire weak" d="M560 674 H578 V664"/>
+  <path d="M572 670 l6 -6 6 6" fill="none" stroke="#c3ccd8" stroke-width="2"/>
+  <text class="t-net" x="584" y="662" style="fill:#a8b2c0">3,3 В</text>
+  <path class="wire weak" d="M560 738 H578 V744"/>
+  <path class="wire weak" d="M565 744 H591 M570 749 H586 M575 754 H581"/>
+  <path class="wire free" d="M560 706 H720 V474 H820"/>
+  <text class="t-net" x="800" y="468" text-anchor="end" style="fill:#8b95a5">in5</text>
+
+  <path class="wire l220d" d="M138 790 H380"/>
+  <path class="wire n220d" d="M138 822 H380"/>
+  <text class="t-net" x="126" y="794" text-anchor="end" style="fill:#a08a75">L</text>
+  <text class="t-net" x="126" y="826" text-anchor="end" style="fill:#8fa0bb">N</text>
+  <text class="t-box" x="150" y="782" style="fill:#8b95a5">свободен</text>
+  <rect class="ghost" x="380" y="760" width="180" height="92" rx="8"/>
+  <text class="t-h" x="470" y="802" text-anchor="middle" style="font-size:12.5px;fill:#8b95a5">детектор 220 В</text>
+  <text class="t-tiny" x="470" y="818" text-anchor="middle" style="fill:#a3adba">TTL 3–5 В</text>
+  <text class="t-tiny" x="390" y="794">L</text><text class="t-tiny" x="390" y="826">N</text>
+  <text class="t-tiny" x="550" y="778" text-anchor="end">VCC</text>
+  <text class="t-tiny" x="550" y="810" text-anchor="end">OUT</text>
+  <text class="t-tiny" x="550" y="842" text-anchor="end">GND</text>
+  <path class="wire weak" d="M560 774 H578 V764"/>
+  <path d="M572 770 l6 -6 6 6" fill="none" stroke="#c3ccd8" stroke-width="2"/>
+  <text class="t-net" x="584" y="762" style="fill:#a8b2c0">3,3 В</text>
+  <path class="wire weak" d="M560 838 H578 V844"/>
+  <path class="wire weak" d="M565 844 H591 M570 849 H586 M575 854 H581"/>
+  <path class="wire free" d="M560 806 H745 V520 H820"/>
+  <text class="t-net" x="800" y="514" text-anchor="end" style="fill:#8b95a5">in6</text>
+
+  <!-- ============================ плата ============================ -->
+  <rect class="board" x="820" y="250" width="200" height="500" rx="12"/>
+  <rect x="878" y="232" width="84" height="18" rx="4" fill="#9aa3b2" stroke="#6d7686" stroke-width="1.2"/>
+  <text class="t-tiny" x="920" y="224" text-anchor="middle">USB-C</text>
+
+  <rect x="872" y="470" width="96" height="88" rx="4" fill="#2b3346" stroke="#3f4a60" stroke-width="1.2"/>
+  <text class="bt" x="920" y="505" text-anchor="middle" style="font-size:9.5px">ESP32-C6FH4</text>
+  <text class="bt" x="920" y="522" text-anchor="middle" style="font-size:9.5px">Super Mini</text>
+
+  <g class="t-pin">
+    <circle class="pad" cx="820" cy="290" r="6.5"/><text class="pin-in" x="846" y="295">16</text>
+    <circle class="pad" cx="820" cy="336" r="6.5"/><text class="pin-in" x="846" y="341">17</text>
+    <circle class="pad" cx="820" cy="382" r="6.5"/><text class="pin-in" x="846" y="387">0</text>
+    <circle class="pad" cx="820" cy="428" r="6.5"/><text class="pin-in" x="846" y="433">1</text>
+    <circle class="pad" cx="820" cy="474" r="6.5"/><text class="pin-in" x="846" y="479">2</text>
+    <circle class="pad" cx="820" cy="520" r="6.5"/><text class="pin-in" x="846" y="525">3</text>
+    <circle class="pad" cx="820" cy="566" r="6.5"/><text class="pin-no" x="846" y="571">4</text>
+    <circle class="pad" cx="820" cy="612" r="6.5"/><text class="pin-no" x="846" y="617">5</text>
+    <circle class="pad" cx="820" cy="658" r="6.5"/><text class="pin-pwm" x="846" y="663">6</text>
+    <circle class="pad" cx="820" cy="704" r="6.5"/><text class="pin-pwm" x="846" y="709">7</text>
+  </g>
+  <g class="t-pin2">
+    <circle class="pad" cx="1020" cy="290" r="6.5"/><text class="pin-pwr" x="994" y="295" text-anchor="end">5V</text>
+    <circle class="pad" cx="1020" cy="336" r="6.5"/><text class="pin-pwr" x="994" y="341" text-anchor="end">GND</text>
+    <circle class="pad" cx="1020" cy="382" r="6.5"/><text class="pin-pwr" x="994" y="387" text-anchor="end">3V3</text>
+    <circle class="pad" cx="1020" cy="428" r="6.5"/><text class="pin-free" x="994" y="433" text-anchor="end">20</text>
+    <circle class="pad" cx="1020" cy="474" r="6.5"/><text class="pin-free" x="994" y="479" text-anchor="end">19</text>
+    <circle class="pad" cx="1020" cy="520" r="6.5"/><text class="pin-free" x="994" y="525" text-anchor="end">18</text>
+    <circle class="pad" cx="1020" cy="566" r="6.5"/><text class="pin-no" x="994" y="571" text-anchor="end">15</text>
+    <circle class="pad" cx="1020" cy="612" r="6.5"/><text class="pin-free" x="994" y="617" text-anchor="end">14</text>
+    <circle class="pad" cx="1020" cy="658" r="6.5"/><text class="pin-no" x="994" y="663" text-anchor="end">9</text>
+    <circle class="pad" cx="1020" cy="704" r="6.5"/><text class="pin-no" x="994" y="709" text-anchor="end">8</text>
+  </g>
+  <g class="t-tiny">
+    <circle class="pad" cx="851" cy="748" r="5"/><text class="bt" x="851" y="738" text-anchor="middle" style="font-size:9.5px">21</text>
+    <circle class="pad" cx="885" cy="748" r="5"/><text class="bt" x="885" y="738" text-anchor="middle" style="font-size:9.5px">22</text>
+    <circle class="pad" cx="919" cy="748" r="5"/><text class="bt" x="919" y="738" text-anchor="middle" style="font-size:9.5px">23</text>
+    <circle class="pad" cx="953" cy="748" r="5"/><text class="bt" x="953" y="738" text-anchor="middle" style="font-size:9.5px;fill:#f87171">12</text>
+    <circle class="pad" cx="987" cy="748" r="5"/><text class="bt" x="987" y="738" text-anchor="middle" style="font-size:9.5px;fill:#f87171">13</text>
+  </g>
+  <text class="t-tiny" x="920" y="770" text-anchor="middle">нижние площадки</text>
+
+  <circle cx="820" cy="290" r="10" fill="none" stroke="#15803d" stroke-width="2.2"/>
+  <circle cx="820" cy="336" r="10" fill="none" stroke="#15803d" stroke-width="2.2"/>
+  <circle cx="820" cy="382" r="10" fill="none" stroke="#15803d" stroke-width="2.2"/>
+  <circle cx="820" cy="428" r="10" fill="none" stroke="#15803d" stroke-width="2.2"/>
+  <circle cx="820" cy="474" r="10" fill="none" stroke="#15803d" stroke-width="2.2"/>
+  <circle cx="820" cy="520" r="10" fill="none" stroke="#15803d" stroke-width="2.2"/>
+  <circle cx="820" cy="658" r="10" fill="none" stroke="#c2410c" stroke-width="2.2"/>
+  <circle cx="820" cy="704" r="10" fill="none" stroke="#c2410c" stroke-width="2.2"/>
+  <circle cx="1020" cy="290" r="10" fill="none" stroke="#6d28d9" stroke-width="2.2"/>
+  <circle cx="1020" cy="336" r="10" fill="none" stroke="#0369a1" stroke-width="2.2"/>
+  <circle cx="1020" cy="382" r="10" fill="none" stroke="#0369a1" stroke-width="2.2"/>
+
+  <path class="wire gnd" d="M1020 336 H1062"/>
+  <path class="wire gnd" d="M1062 336 V344"/>
+  <path class="wire gnd" d="M1049 344 H1075 M1054 349 H1070 M1059 354 H1065"/>
+  <text class="t-net" x="1084" y="340" style="fill:#1f2937">GND</text>
+  <path class="wire v33" d="M1020 382 H1062 V372"/>
+  <path d="M1056 378 l6 -6 6 6" fill="none" stroke="#0369a1" stroke-width="2"/>
+  <text class="t-net" x="1072" y="387" style="fill:#0369a1">3,3 В</text>
+  <path class="wire v5" d="M1020 290 H1062 V280"/>
+  <path d="M1056 286 l6 -6 6 6" fill="none" stroke="#6d28d9" stroke-width="2"/>
+  <text class="t-net" x="1072" y="295" style="fill:#6d28d9">5 В</text>
+
+  <!-- ============================ выходы ШИМ ============================ -->
+  <text class="t-h" x="60" y="930">Выходы ШИМ</text>
+  <text class="t-sm" x="60" y="952">по готовому MOSFET-модулю на канал: внешних резисторов нет</text>
+
+  <!-- БП -->
+  <rect class="box" x="100" y="1000" width="160" height="95" rx="10"/>
+  <text class="t-h" x="180" y="1036" text-anchor="middle" style="font-size:14px">БП 12 В</text>
+  <text class="t-tiny" x="180" y="1056" text-anchor="middle">ток ≥ полного тока ленты</text>
+  <text class="t-tiny" x="180" y="1072" text-anchor="middle">L — до выключателей</text>
+  <path class="wire l220" d="M100 1030 H60"/>
+  <text class="t-net" x="60" y="1024" style="fill:#92400e">L 220 В</text>
+  <path class="wire n220" d="M100 1062 H60"/>
+  <text class="t-net" x="60" y="1056" style="fill:#1d4ed8">N 220 В</text>
+  <path class="wire pwr" d="M180 1000 V988"/>
+  <path d="M174 994 l6 -6 6 6" fill="none" stroke="#b91c1c" stroke-width="2"/>
+  <text class="t-net" x="192" y="976" style="fill:#b91c1c">+12 В</text>
+  <path class="wire gnd" d="M180 1095 V1101"/>
+  <path class="wire gnd" d="M167 1101 H193 M172 1106 H188 M177 1111 H183"/>
+  <text class="t-tiny" x="204" y="1110">− общий с платой</text>
+
+  <!-- модуль 1 -->
+  <rect class="box" x="300" y="1000" width="200" height="95" rx="8"/>
+  <text class="t-h" x="400" y="1044" text-anchor="middle" style="font-size:13px">модуль 1</text>
+  <text class="t-tiny" x="400" y="1060" text-anchor="middle">WARM / W · 5–36 В, 15 А</text>
+  <text class="t-tiny" x="336" y="1014">DC+</text>
+  <text class="t-tiny" x="404" y="1014" text-anchor="end">OUT+</text>
+  <text class="t-tiny" x="480" y="1014" style="font-size:10px">SIG</text>
+  <text class="t-tiny" x="308" y="1029">DC−</text>
+  <text class="t-tiny" x="308" y="1069">GND</text>
+  <text class="t-tiny" x="408" y="1089" style="font-size:10px">OUT−</text>
+  <path class="wire pwr" d="M340 1000 V988 H400 V1000"/>
+  <path class="wire pwr" d="M370 988 V978"/>
+  <path d="M364 984 l6 -6 6 6" fill="none" stroke="#b91c1c" stroke-width="2"/>
+  <text class="t-net" x="382" y="976" style="fill:#b91c1c">+12 В</text>
+  <path class="wire gnd" d="M300 1025 H282 V1065 H300"/>
+  <path class="wire gnd" d="M282 1065 V1071"/>
+  <path class="wire gnd" d="M269 1071 H295 M274 1076 H290 M279 1081 H285"/>
+
+  <!-- модуль 2 -->
+  <rect class="box" x="540" y="1000" width="200" height="95" rx="8"/>
+  <text class="t-h" x="640" y="1044" text-anchor="middle" style="font-size:13px">модуль 2</text>
+  <text class="t-tiny" x="640" y="1060" text-anchor="middle">COOL / C · 5–36 В, 15 А</text>
+  <text class="t-tiny" x="576" y="1014">DC+</text>
+  <text class="t-tiny" x="644" y="1014" text-anchor="end">OUT+</text>
+  <text class="t-tiny" x="720" y="1014" style="font-size:10px">SIG</text>
+  <text class="t-tiny" x="548" y="1029">DC−</text>
+  <text class="t-tiny" x="548" y="1069">GND</text>
+  <text class="t-tiny" x="648" y="1089" style="font-size:10px">OUT−</text>
+  <path class="wire pwr" d="M580 1000 V988 H640 V1000"/>
+  <path class="wire pwr" d="M610 988 V978"/>
+  <path d="M604 984 l6 -6 6 6" fill="none" stroke="#b91c1c" stroke-width="2"/>
+  <text class="t-net" x="622" y="976" style="fill:#b91c1c">+12 В</text>
+  <path class="wire gnd" d="M540 1025 H522 V1065 H540"/>
+  <path class="wire gnd" d="M522 1065 V1071"/>
+  <path class="wire gnd" d="M509 1071 H535 M514 1076 H530 M519 1081 H525"/>
+
+  <!-- DC-DC 12 → 5 В: питание платы -->
+  <rect class="box" x="760" y="1000" width="140" height="95" rx="8"/>
+  <text class="t-h" x="830" y="1042" text-anchor="middle" style="font-size:13px">DC-DC 12 → 5 В</text>
+  <text class="t-tiny" x="830" y="1058" text-anchor="middle">питание платы, ≥ 1 А</text>
+  <path class="wire pwr" d="M790 1000 V988"/>
+  <path d="M784 994 l6 -6 6 6" fill="none" stroke="#b91c1c" stroke-width="2"/>
+  <text class="t-net" x="800" y="976" style="fill:#b91c1c">+12 В</text>
+  <path class="wire v5" d="M870 1000 V988"/>
+  <path d="M864 994 l6 -6 6 6" fill="none" stroke="#6d28d9" stroke-width="2"/>
+  <text class="t-net" x="880" y="976" style="fill:#6d28d9">5 В</text>
+  <path class="wire gnd" d="M830 1095 V1101"/>
+  <path class="wire gnd" d="M817 1101 H843 M822 1106 H838 M827 1111 H833"/>
+
+  <!-- управление -->
+  <path class="wire sig2" d="M820 658 H760 V860 H470 V1000"/>
+  <path class="wire sig2" d="M820 704 H780 V880 H710 V1000"/>
+
+  <!-- лента -->
+  <rect class="soft" x="300" y="1260" width="600" height="90" rx="10"/>
+  <text class="t-h" x="600" y="1300" text-anchor="middle" style="font-size:14px">CCT-лента 12 В</text>
+  <text class="t-tiny" x="600" y="1320" text-anchor="middle">общий «+», W — жёлтый, C — синий</text>
+  <text class="t-tiny" x="408" y="1272" style="font-size:10px">W</text>
+  <text class="t-tiny" x="648" y="1272" style="font-size:10px">C</text>
+  <text class="t-tiny" x="868" y="1276" style="font-size:10px">+</text>
+  <path class="wire sig2" d="M400 1095 V1260"/>
+  <path class="wire sig2" d="M640 1095 V1260"/>
+  <path class="wire pwr" d="M860 1260 V1248"/>
+  <path d="M854 1254 l6 -6 6 6" fill="none" stroke="#b91c1c" stroke-width="2"/>
+  <text class="t-net" x="872" y="1246" style="fill:#b91c1c">+12 В</text>
+
+  <!-- ============================ справка ============================ -->
+  <rect class="card" x="1120" y="250" width="620" height="204" rx="10"/>
+  <text class="t-card" x="1140" y="278">Порядок ножек на плате (как на silk-screen)</text>
+  <text class="t-lbl" x="1140" y="306">Левый ряд, сверху вниз: 16, 17, 0, 1, 2, 3, 4, 5, 6, 7</text>
+  <text class="t-lbl" x="1140" y="332">Правый ряд: 5V, GND, 3V3, 20, 19, 18, 15, 14, 9, 8</text>
+  <text class="t-lbl" x="1140" y="358">Нижние площадки: 21, 22, 23, 12, 13</text>
+  <text class="t-sm" x="1140" y="386">Все шесть входов и оба выхода ШИМ — в левом ряду, питание — в правом:</text>
+  <text class="t-sm" x="1140" y="406">провода не пересекаются.</text>
+  <text class="t-sm" x="1140" y="430">Числа на плате — номера GPIO, а не номера выводов чипа.</text>
+
+  <rect class="card" x="1120" y="474" width="620" height="250" rx="10"/>
+  <text class="t-card" x="1140" y="502">Что занимает прошивка</text>
+  <text class="t-lbl" x="1140" y="530">in1…in6 — GPIO16, 17, 0, 1, 2, 3; какой пин у сцены, задаётся в настройках.</text>
+  <text class="t-lbl" x="1140" y="552">GPIO6 — WARM, канал 0 · GPIO7 — COOL, канал 1</text>
+  <text class="t-lbl" x="1140" y="574">5V — питание платы (5 В от DC-DC или USB); 3V3 — её LDO, от него детекторы.</text>
+  <text class="t-lbl" x="1140" y="596">Питание логики детекторов — 3,3 В, не 5 В: иначе на GPIO придёт 5 В.</text>
+  <text class="t-lbl" x="1140" y="618">Вход активен низким: 220 В подано → 0, снято → 1, детектор инвертирует сам.</text>
+  <text class="t-lbl" x="1140" y="640">Совпадает с pin_low = 1; полярность и удержание — у сцены (hold_ms).</text>
+  <text class="t-lbl" x="1140" y="662">in1 в консоли — GPIO16, а не GPIO0: такой порядок у массива входов.</text>
+  <text class="t-lbl" x="1140" y="684">Сцены 1–3 на схеме — пример; входы 4–6 свободны (на схеме пунктир).</text>
+  <text class="t-lbl" x="1140" y="706">Вход без детектора сцене не назначать: пин без подтяжки читается активным.</text>
+
+  <rect class="card" x="1120" y="744" width="620" height="232" rx="10"/>
+  <text class="t-card" x="1140" y="772" style="fill:#b91c1c">Не занимать</text>
+  <text class="t-lbl" x="1140" y="800">4, 5 — JTAG (MTMS/MTDI), страппинг</text>
+  <text class="t-lbl" x="1140" y="826">8 — RGB-LED платы · 15 — синий светодиод (индикация)</text>
+  <text class="t-lbl" x="1140" y="852">9 — BOOT (страппинг) · 12, 13 — USB D−/D+</text>
+  <text class="t-lbl" x="1140" y="878">10, 11 — на гребёнку не выведены</text>
+  <text class="t-sm" x="1140" y="906">14, 18, 19, 20, 21, 22, 23 — свободны (резерв)</text>
+  <text class="t-sm" x="1140" y="930">B+/B− — зарядка LiPo, не используются; 5V — питание платы</text>
+  <text class="t-sm" x="1140" y="954">EN на гребёнку не выведен: сброс — кнопкой RST</text>
+
+  <rect class="card" x="1120" y="996" width="620" height="252" rx="10"/>
+  <text class="t-card" x="1140" y="1024">Если лента не светится</text>
+  <text class="t-lbl" x="1140" y="1052">1. Земля общая: ⏚ платы, БП, DC-DC и модулей — одна цепь.</text>
+  <text class="t-lbl" x="1140" y="1074">2. Триггер: 3,3 В от GPIO должны открывать модуль; если экземпляр</text>
+  <text class="t-sm" x="1140" y="1094">    требует 5 В — нужен другой модуль, делитель перед GPIO не ставить.</text>
+  <text class="t-lbl" x="1140" y="1118">3. Консоль: pwm → duty warm/cool, mode → target/actual.</text>
+  <text class="t-lbl" x="1140" y="1140">4. Нет 220 В на входе — in status покажет density ≈ 0 %.</text>
+  <text class="t-lbl" x="1140" y="1162">5. Прозвонить DC+ ↔ OUT+: обычно соединены; если нет — модуль</text>
+  <text class="t-sm" x="1140" y="1182">    коммутирует плюс, и лента будет включена постоянно.</text>
+  <text class="t-sm" x="1140" y="1206">6. duty есть, света нет — +12 В на ленте, минус ленты на OUT−, общий GND.</text>
+  <text class="t-sm" x="1140" y="1230">Одноимённые шины — по одной цепи; все ⏚ — общая земля.</text>
+
+  <rect class="card" x="1120" y="1270" width="620" height="140" rx="10"/>
+  <text class="t-card" x="1140" y="1298">Минимум обвязки</text>
+  <text class="t-sm" x="1140" y="1326">Детектор: плата на 3 канала (VCC и GND общие) или одиночные модули.</text>
+  <text class="t-sm" x="1140" y="1348">L и N входа детектора взаимозаменяемы: полярность не важна.</text>
+  <text class="t-sm" x="1140" y="1370">MOSFET-модуль 5–36 В, 15 А — по одному на канал ленты; БП 12 В ≥ полного тока.</text>
+  <text class="t-sm" x="1140" y="1392">DC-DC 12→5 В ≥ 1 А для платы · лента CCT с общим «+» · резисторов нет.</text>
+
+  <text class="t-sm" x="60" y="1396">Каждый вход — свой канал детектора: L1…L6 с выключателей и общий N — на клеммы, OUT — на GPIO.</text>
+  <text class="t-sm" x="60" y="1416">Каждый канал ленты — свой MOSFET-модуль: +12 В на DC+, минус ленты на OUT−, управление 3,3 В на SIG.</text>
+
+</svg>
+</body>
+</html>
